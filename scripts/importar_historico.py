@@ -21,7 +21,7 @@ from datetime import date, datetime, timedelta
 import openpyxl
 import requests
 
-from comun import PATRONES, guardar_datos, leer_datos, normalizar, numero_mes, resumen_github, semana_de_texto
+from comun import MESES, PATRONES, guardar_datos, leer_datos, normalizar, numero_mes, resumen_github, semana_de_texto
 
 URL_EXCEL = ("https://micm.gob.do/transparencias/datos-abiertos/precios-de-combustibles/"
              "precios-de-combustibles-2010-2026.xlsx")
@@ -82,7 +82,20 @@ def mapear_columnas(cabecera: tuple) -> tuple[dict[str, int], dict[str, int]]:
             for clave in ("desde", "hasta", "periodo", "semana", "fecha", "ano", "anio", "mes"):
                 if clave not in fechas and re.search(rf"\b{clave}\b", titulo):
                     fechas[clave] = j
+    # El Excel trae "Gasoil premium" (nombre viejo) y "Gasoil óptimo": se usa el óptimo y el premium solo de respaldo
+    optimo = [j for j, c in enumerate(cabecera) if c is not None and re.search(r"gasoil\s*optimo", normalizar(c))]
+    if optimo and combustibles.get("gasoil_optimo") != optimo[0]:
+        combustibles["gasoil_premium_viejo"] = combustibles["gasoil_optimo"]
+        combustibles["gasoil_optimo"] = optimo[0]
     return combustibles, fechas
+
+
+def mes_de_celda(valor) -> int | None:
+    """Acepta el mes escrito completo, abreviado o con errores comunes (por ejemplo «Febreo»)."""
+    if not isinstance(valor, str):
+        return None
+    palabra = normalizar(valor).strip(" .")
+    return numero_mes(palabra) or (MESES.get(palabra[:3]) if len(palabra) >= 4 else None)
 
 
 def a_fecha(valor) -> date | None:
@@ -106,7 +119,7 @@ def semana_de_fila(fila: tuple, fechas: dict[str, int]) -> tuple[date, date] | N
 
     # Formato del Excel del MICM: día inicial, día final, mes (en letras) y año en columnas separadas
     dias = [c for c in fila[:6] if isinstance(c, (int, float)) and 1 <= c <= 31 and c == int(c)]
-    meses = [numero_mes(normalizar(c)) for c in fila[:8] if isinstance(c, str) and numero_mes(normalizar(c))]
+    meses = [m for m in (mes_de_celda(c) for c in fila[:8]) if m]
     anios = [int(c) for c in fila[:8] if isinstance(c, (int, float)) and 2000 <= c <= 2100]
     if len(dias) >= 2 and meses and (anios or anio):
         try:
@@ -163,10 +176,13 @@ def leer_hoja(hoja) -> tuple[list[dict], list[str]]:
         if not any(c is not None for c in fila):
             continue
         precios = {k: a_precio(fila[j]) if j < len(fila) else None for k, j in combustibles.items()}
+        respaldo = precios.pop("gasoil_premium_viejo", None)
+        if precios.get("gasoil_optimo") is None:
+            precios["gasoil_optimo"] = respaldo
         if not any(precios.values()):
             continue
         semana = semana_de_fila(fila, fechas)
-        if not semana or not (5 <= (semana[1] - semana[0]).days <= 7):
+        if not semana or not (3 <= (semana[1] - semana[0]).days <= 7):
             problemas.append(f"Hoja «{hoja.title}», fila {numero}: no entendí la fecha ({fila[:3]}).")
             continue
         semanas.append({"desde": semana[0].isoformat(), "hasta": semana[1].isoformat(), "precios": precios})
@@ -197,12 +213,15 @@ def main() -> int:
 
     datos = leer_datos()
     ids = [c["id"] for c in datos["combustibles"]]
-    guardadas = {s["desde"] for s in datos["semanas"]}
-    nuevas = {}
-    for s in leidas:
-        if s["desde"] in guardadas or s["desde"] in nuevas:
+    guardadas = {s["desde"]: s["hasta"] for s in datos["semanas"]}
+    nuevas, anterior = {}, ""
+    # El Excel tiene algunas filas con fechas que se pisan con la semana anterior: se queda la primera
+    for s in sorted(leidas, key=lambda s: s["desde"]):
+        pisa_guardada = any(d <= s["hasta"] and s["desde"] <= h for d, h in guardadas.items())
+        if s["desde"] in nuevas or s["desde"] <= anterior or pisa_guardada:
             continue
         nuevas[s["desde"]] = {**s, "precios": {i: s["precios"].get(i) for i in ids}}
+        anterior = s["hasta"]
 
     for p in problemas[:20]:
         print(p)
