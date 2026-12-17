@@ -1,0 +1,26 @@
+name: diagnostico
+on: push
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          python3 - <<'PY'
+          import urllib.request, re, ssl
+          UA={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"}
+          def get(u):
+              try:
+                  r=urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=40)
+                  b=r.read(); return r.status, r.geturl(), r.headers.get("content-type"), b
+              except Exception as e:
+                  return getattr(e,"code",str(e)), u, "", b""
+          for u in ["https://micm.gob.do/wp-json/","https://micm.gob.do/?rest_route=/wp/v2/media&search=aviso&per_page=5",
+                    "https://micm.gob.do/wp-json/wp/v2/media?search=aviso&per_page=5","https://micm.gob.do/wp-json/wp/v2/posts?search=precios%20combustibles&per_page=5",
+                    "https://micm.gob.do/","https://micm.gob.do/?s=precios+combustibles","https://micm.gob.do/wp-sitemap.xml","https://micm.gob.do/sitemap_index.xml",
+                    "https://datos.gob.do/dataset/precios-de-los-combustibles","https://backoffice.datos.gob.do/km/dataset/precios-de-los-combustibles"]:
+              s,f,t,b=get(u); txt=b.decode("utf-8","ignore")
+              print("=====",u,"->",s,f,t,len(b))
+              print(txt[:300].replace("\n"," "))
+              for l in sorted(set(re.findall(r'(?:href|src|source_url)["\s:=]+"?([^"\s>]+?\.(?:pdf|xlsx?|csv))',txt,flags=re.I)))[:25]: print("  ",l)
+              for l in sorted(set(re.findall(r'href="([^"]*(?:combustible|precio|hidrocarburo)[^"]*)"',txt,flags=re.I)))[:25]: print("  P",l)
+          PY
