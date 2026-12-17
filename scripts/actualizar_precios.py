@@ -1,10 +1,10 @@
-"""Busca el aviso semanal de precios del MICM, guarda la semana nueva y avisa por Telegram.
+"""Busca el aviso semanal de precios del MICM, y guarda la semana nueva.
 
 Uso:
     python scripts/actualizar_precios.py                 # busca el aviso más reciente
     python scripts/actualizar_precios.py --url URL_PDF   # usa un aviso concreto
     python scripts/actualizar_precios.py --archivo a.pdf # lee un PDF local
-    python scripts/actualizar_precios.py --probar        # muestra lo leído sin guardar ni avisar
+    python scripts/actualizar_precios.py --probar        # muestra lo leído sin guardar
 """
 
 from __future__ import annotations
@@ -27,7 +27,6 @@ from comun import (
 
 PAGINA_AVISOS = ("https://micm.gob.do/direcciones/combustibles/avisos-semanales-de-precios/"
                  "avisos-semanales-de-precios-de-combustibles/")
-SITIO = "https://precios-combustibles-rd.netlify.app/"
 CABECERAS = {"User-Agent": "Mozilla/5.0 (compatible; rastreador-precios-combustibles/1.0)"}
 OBLIGATORIOS = ["gasolina_premium", "gasolina_regular", "gasoil_optimo", "gasoil_regular", "glp"]
 
@@ -122,47 +121,6 @@ def validar(semana: tuple[date, date], precios: dict[str, float], datos: dict) -
     return notas
 
 
-# ---------- Telegram ----------
-
-def mensaje_telegram(semana: dict, anterior: dict | None, datos: dict) -> str:
-    desde, hasta = date.fromisoformat(semana["desde"]), date.fromisoformat(semana["hasta"])
-    meses = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
-             "septiembre", "octubre", "noviembre", "diciembre"]
-    if desde.month == hasta.month:
-        titulo = f"{desde.day} al {hasta.day} de {meses[hasta.month - 1]}"
-    else:
-        titulo = f"{desde.day} de {meses[desde.month - 1]} al {hasta.day} de {meses[hasta.month - 1]}"
-    filas = []
-    for c in datos["combustibles"]:
-        valor = semana["precios"].get(c["id"])
-        if valor is None:
-            continue
-        previo = anterior["precios"].get(c["id"]) if anterior else None
-        dif = round(valor - previo, 2) if previo is not None else 0
-        marca = "🔻" if dif < 0 else "🔺" if dif > 0 else "➖"
-        extra = f" ({'+' if dif > 0 else '−'}{abs(dif):,.2f})" if dif else ""
-        filas.append(f"{marca} {html.escape(c['nombre'])}: RD$ {valor:,.2f}{extra}")
-    return (f"⛽ <b>Precios del {titulo}</b>\n\n" + "\n".join(filas) +
-            f"\n\nFuente: MICM\n<a href=\"{SITIO}\">Ver historial y calculadora</a>")
-
-
-def enviar_telegram(texto: str) -> None:
-    token = os.environ.get("TELEGRAM_TOKEN", "").strip()
-    chat = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
-    if not token or not chat:
-        print("Telegram no está configurado; no se envía aviso.")
-        return
-    resp = requests.post(
-        f"https://api.telegram.org/bot{token}/sendMessage",
-        json={"chat_id": chat, "text": texto, "parse_mode": "HTML", "disable_web_page_preview": True},
-        timeout=30,
-    )
-    if not resp.ok:
-        # No se imprime la URL porque lleva el token
-        raise RuntimeError(f"Telegram respondió {resp.status_code}: {resp.text[:200]}")
-    print("Aviso enviado a Telegram.")
-
-
 def salida_github(clave: str, valor: str) -> None:
     ruta = os.environ.get("GITHUB_OUTPUT")
     if ruta:
@@ -226,8 +184,6 @@ def main() -> int:
         salida_github("hay_cambios", "false")
         return 0
 
-    anteriores = [s for s in datos["semanas"] if s["desde"] < nueva["desde"]]
-    anterior = max(anteriores, key=lambda s: s["desde"]) if anteriores else None
     if existente:
         datos["semanas"].remove(existente)
     datos["semanas"].append(nueva)
@@ -235,15 +191,8 @@ def main() -> int:
     guardar_datos(datos)
     salida_github("hay_cambios", "true")
 
-    cambio = anterior is None or any(
-        nueva["precios"].get(k) != anterior["precios"].get(k) for k in nueva["precios"])
-    avisar_siempre = os.environ.get("AVISAR_SIEMPRE", "").lower() in ("1", "true", "si", "sí")
     if existente:
-        resumen_github("Se corrigió una semana que ya estaba guardada; no se envía aviso.")
-    elif cambio or avisar_siempre:
-        enviar_telegram(mensaje_telegram(nueva, anterior, datos))
-    else:
-        resumen_github("Los precios no cambiaron; no se envía aviso.")
+        resumen_github("Se corrigió una semana que ya estaba guardada.")
     return 0
 
 

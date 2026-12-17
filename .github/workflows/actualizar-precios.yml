@@ -37,8 +37,6 @@ jobs:
         id: precios
         env:
           URL_AVISO: ${{ github.event.inputs.url }}
-          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python scripts/actualizar_precios.py
 
       - name: Guardar cambios

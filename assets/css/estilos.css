@@ -242,20 +242,8 @@ p { margin: 0; text-wrap: pretty; }
 }
 .boton--compartir:active { box-shadow: 0 2px 0 #b97f12; }
 .boton--secundario { background: transparent; color: var(--texto); border: 1.5px solid var(--borde-control); }
-.boton--telegram { background: #1a75ad; color: #fff; box-shadow: 0 5px 0 #125983; }
-.boton--telegram:active { box-shadow: 0 2px 0 #125983; }
-.boton--apagado {
-  background: var(--superficie); color: var(--suave); box-shadow: none;
-  border: 1.5px dashed var(--borde-control); cursor: default;
-}
-.boton--apagado:active { transform: none; }
-.insignia {
-  font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 600;
-  background: var(--mostaza); color: #1d2b29; padding: .15rem .5rem; border-radius: 999px;
-}
 @media (hover: hover) {
   .boton--compartir:hover { transform: translateY(-2px); box-shadow: 0 7px 0 #b97f12; }
-  .boton--telegram:hover { transform: translateY(-2px); box-shadow: 0 7px 0 #125983; }
   .boton--secundario:hover { background: var(--superficie-2); }
 }
 
@@ -495,36 +483,6 @@ input[type="range"]::-moz-range-thumb {
 }
 [data-tema="oscuro"] .enlace-csv { color: var(--mostaza); }
 .enlace-csv svg { width: 20px; height: 20px; }
-
-/* ---------- Avisos ---------- */
-.avisos { display: grid; grid-template-columns: 1.1fr 1fr; gap: 3rem; align-items: center; }
-.avisos__texto > p { margin: 0 0 1.6rem; color: var(--suave); font-size: 1.05rem; max-width: 46ch; }
-
-.telefono {
-  width: min(100%, 340px); margin: 0 auto; border-radius: 34px; padding: 12px;
-  background: #1a1f24; box-shadow: 0 30px 60px -25px rgba(0, 0, 0, .55), inset 0 0 0 2px #2c333a;
-  transform: rotate(3deg); transition: transform .5s var(--curva);
-}
-@media (hover: hover) { .telefono:hover { transform: rotate(0) translateY(-4px); } }
-.telefono__barra { display: flex; align-items: center; gap: .6rem; background: #24303b; color: #fff; padding: .7rem .9rem; border-radius: 24px 24px 6px 6px; }
-.telefono__barra span:last-child { display: grid; line-height: 1.2; font-size: .9rem; }
-.telefono__barra small { color: #9fb3c4; font-size: .75rem; }
-.telefono__avatar { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; flex: none; }
-.telefono__avatar svg { width: 36px; height: 36px; }
-.telefono__chat {
-  background: #0f2a2a;
-  background-image: radial-gradient(rgba(255, 255, 255, .05) 1px, transparent 1px);
-  background-size: 14px 14px;
-  border-radius: 6px 6px 24px 24px; padding: 1rem .8rem 1.4rem; min-height: 320px;
-}
-.burbuja {
-  background: #1f3a44; color: #eaf2f7; border-radius: 14px 14px 14px 4px; padding: .8rem .95rem;
-  font-size: .86rem; line-height: 1.5; white-space: pre-line; box-shadow: 0 2px 0 rgba(0, 0, 0, .2);
-}
-.js .burbuja { opacity: 0; transform: translateY(14px) scale(.97); transition: opacity .6s, transform .6s var(--curva); }
-.js .telefono.visible .burbuja { opacity: 1; transform: none; transition-delay: .3s; }
-.burbuja strong { color: #ffd27a; }
-.burbuja__hora { display: block; text-align: right; font-size: .7rem; color: #8fa8b6; margin-top: .3rem; }
 
 /* ---------- Pasos ---------- */
 .pasos { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; counter-reset: paso; }

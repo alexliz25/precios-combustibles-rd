@@ -141,7 +141,7 @@
     // Cada parte va por separado: si una falla, el resto de la página sigue funcionando
     const partes = [
       pintarRespuesta, pintarResumen, pintarTablero, pintarFichas, prepararRangos, prepararGrafico,
-      pintarTabla, prepararCalculadora, pintarBurbuja, prepararEnlaces, prepararCompartir, prepararCSV
+      pintarTabla, prepararCalculadora, prepararEnlaces, prepararCompartir, prepararCSV
     ];
     partes.forEach((parte) => {
       try { parte(); } catch (err) { console.error('Error al pintar una sección', err); }
@@ -653,31 +653,8 @@
     }, 700);
   }
 
-  /* ---------- Telegram ---------- */
-  function pintarBurbuja() {
-    const semana = actual();
-    const lineas = estado.combustibles.map((c) => {
-      const hoy = precio(semana, c.id);
-      const dif = diferencia(c.id) || 0;
-      const marca = dif < 0 ? '🔻' : dif > 0 ? '🔺' : '➖';
-      const extra = dif ? ` (${dif > 0 ? '+' : '−'}${dinero.format(Math.abs(dif))})` : '';
-      return `${marca} ${c.nombre}: RD$ ${dinero.format(hoy)}${extra}`;
-    });
-    $('#burbuja-ejemplo').innerHTML =
-      `<strong>⛽ Precios del ${textoSemana(semana.desde, semana.hasta, false)}</strong>\n\n${lineas.join('\n')}\n\nFuente: MICM<span class="burbuja__hora">viernes · 4:12 p. m.</span>`;
-  }
-
+  /* ---------- Enlaces ---------- */
   function prepararEnlaces() {
-    const tg = $('#enlace-telegram');
-    if (CONFIG.canalTelegram) {
-      tg.href = CONFIG.canalTelegram;
-    } else {
-      tg.removeAttribute('href');
-      tg.removeAttribute('target');
-      tg.removeAttribute('rel');
-      tg.classList.add('boton--apagado');
-      $('#texto-telegram').innerHTML = 'Canal en preparación <span class="insignia">Pronto</span>';
-    }
     const gh = $('#enlace-github');
     if (CONFIG.repositorio) gh.href = CONFIG.repositorio; else gh.remove();
   }
@@ -789,7 +766,7 @@
     iniciado = true;
     prepararTema();
     prepararMenu();
-    observarUnaVez(document.querySelectorAll('.revelar, .telefono'), (el) => el.classList.add('visible'));
+    observarUnaVez(document.querySelectorAll('.revelar'), (el) => el.classList.add('visible'));
     $('#reintentar').onclick = cargar;
     cargar();
   });
