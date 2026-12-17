@@ -163,6 +163,19 @@ def a_precio(valor) -> float | None:
     return None
 
 
+def corregir_decimales(semanas: list[dict]) -> None:
+    """Corrige precios con el punto decimal corrido en el Excel (por ejemplo 1258.1 en vez de 125.81)."""
+    anteriores = {}
+    for semana in sorted(semanas, key=lambda s: s["desde"]):
+        for clave, valor in semana["precios"].items():
+            previo = anteriores.get(clave)
+            if valor and previo and valor > 5 * previo and abs(valor / 10 - previo) < previo * 0.3:
+                print(f"Corregido {clave} del {semana['desde']}: {valor} → {round(valor / 10, 2)}")
+                semana["precios"][clave] = valor = round(valor / 10, 2)
+            if valor:
+                anteriores[clave] = valor
+
+
 def leer_hoja(hoja) -> tuple[list[dict], list[str]]:
     filas = list(hoja.iter_rows(values_only=True))
     i = buscar_cabecera(filas)
@@ -225,6 +238,7 @@ def main() -> int:
             previa["hasta"] = (date.fromisoformat(s["desde"]) - timedelta(days=1)).isoformat()
         previa = nuevas[s["desde"]] = {**s, "precios": {i: s["precios"].get(i) for i in ids}}
 
+    corregir_decimales(list(nuevas.values()))
     for p in problemas[:20]:
         print(p)
     if len(problemas) > 20:
