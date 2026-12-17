@@ -214,14 +214,16 @@ def main() -> int:
     datos = leer_datos()
     ids = [c["id"] for c in datos["combustibles"]]
     guardadas = {s["desde"]: s["hasta"] for s in datos["semanas"]}
-    nuevas, anterior = {}, ""
-    # El Excel tiene algunas filas con fechas que se pisan con la semana anterior: se queda la primera
+    nuevas, previa = {}, None
+    # Algunas filas del Excel empiezan antes de que termine la anterior (cambios a mitad de semana):
+    # se acorta la anterior para que cada día tenga un solo precio
     for s in sorted(leidas, key=lambda s: s["desde"]):
         pisa_guardada = any(d <= s["hasta"] and s["desde"] <= h for d, h in guardadas.items())
-        if s["desde"] in nuevas or s["desde"] <= anterior or pisa_guardada:
+        if s["desde"] in nuevas or pisa_guardada:
             continue
-        nuevas[s["desde"]] = {**s, "precios": {i: s["precios"].get(i) for i in ids}}
-        anterior = s["hasta"]
+        if previa and s["desde"] <= previa["hasta"]:
+            previa["hasta"] = (date.fromisoformat(s["desde"]) - timedelta(days=1)).isoformat()
+        previa = nuevas[s["desde"]] = {**s, "precios": {i: s["precios"].get(i) for i in ids}}
 
     for p in problemas[:20]:
         print(p)
