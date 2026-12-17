@@ -14,13 +14,18 @@ jobs:
                   b=r.read(); return r.status, r.geturl(), r.headers.get("content-type"), b
               except Exception as e:
                   return getattr(e,"code",str(e)), u, "", b""
-          for u in ["https://micm.gob.do/wp-json/","https://micm.gob.do/?rest_route=/wp/v2/media&search=aviso&per_page=5",
-                    "https://micm.gob.do/wp-json/wp/v2/media?search=aviso&per_page=5","https://micm.gob.do/wp-json/wp/v2/posts?search=precios%20combustibles&per_page=5",
-                    "https://micm.gob.do/","https://micm.gob.do/?s=precios+combustibles","https://micm.gob.do/wp-sitemap.xml","https://micm.gob.do/sitemap_index.xml",
-                    "https://datos.gob.do/dataset/precios-de-los-combustibles","https://backoffice.datos.gob.do/km/dataset/precios-de-los-combustibles"]:
+          for u in ["https://micm.gob.do/direcciones/combustibles/avisos-semanales-de-precios/avisos-semanales-de-precios-de-combustibles/",
+                    "https://micm.gob.do/post_combustibles/aviso-precios-combustibles-12-al-18-de-diciembre-del-2026/",
+                    "https://micm.gob.do/post_combustibles/feed/",
+                    "https://datos.gob.do/dataset/precios-de-los-combustibles"]:
               s,f,t,b=get(u); txt=b.decode("utf-8","ignore")
               print("=====",u,"->",s,f,t,len(b))
               print(txt[:300].replace("\n"," "))
               for l in sorted(set(re.findall(r'(?:href|src|source_url)["\s:=]+"?([^"\s>]+?\.(?:pdf|xlsx?|csv))',txt,flags=re.I)))[:25]: print("  ",l)
-              for l in sorted(set(re.findall(r'href="([^"]*(?:combustible|precio|hidrocarburo)[^"]*)"',txt,flags=re.I)))[:25]: print("  P",l)
+              for l in sorted(set(re.findall(r'href="([^"]*(?:combustible|precio|hidrocarburo)[^"]*)"',txt,flags=re.I)))[:40]: print("  P",l)
+              plano=re.sub(r"<script.*?</script>|<style.*?</style>","",txt,flags=re.S)
+              plano=re.sub(r"<[^>]+>"," ",plano); plano=re.sub(r"\s+"," ",plano)
+              i=plano.lower().find("premium")
+              if i>=0: print("  TEXTO:",plano[max(0,i-1500):i+2500])
+              if "feed" in u: print(txt[:4000])
           PY
