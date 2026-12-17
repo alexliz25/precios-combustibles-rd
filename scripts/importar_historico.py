@@ -24,16 +24,40 @@ import requests
 from comun import PATRONES, guardar_datos, leer_datos, normalizar, resumen_github, semana_de_texto
 
 URL_EXCEL = ("https://micm.gob.do/transparencias/datos-abiertos/precios-de-combustibles/"
-             "precios-de-combustibles-2010-2025.xlsx")
+             "precios-de-combustibles-2010-2026.xlsx")
 CABECERAS = {"User-Agent": "Mozilla/5.0 (compatible; rastreador-precios-combustibles/1.0)"}
+# Páginas donde se publica el enlace al Excel (el nombre cambia cada año)
+PAGINAS_DATOS = [
+    "https://datos.gob.do/dataset/precios-de-los-combustibles",
+    "https://micm.gob.do/direcciones/combustibles/estadisticas-institucionales/historico-aviso-oficial-precios-de-combustibles/",
+]
+
+
+def buscar_excel() -> list[str]:
+    """Busca en las páginas de datos abiertos los Excel de precios de combustibles, el más nuevo primero."""
+    encontrados = []
+    for pagina in PAGINAS_DATOS:
+        try:
+            resp = requests.get(pagina, headers=CABECERAS, timeout=40)
+            if resp.ok:
+                encontrados += re.findall(r'href="([^"]+\.xlsx)"', resp.text, flags=re.I)
+        except requests.RequestException:
+            pass
+    utiles = [u for u in dict.fromkeys(encontrados) if "combustible" in normalizar(u)]
+    return sorted(utiles, reverse=True)
 
 
 def abrir_libro(args) -> openpyxl.Workbook:
     if args.archivo:
         return openpyxl.load_workbook(args.archivo, read_only=True, data_only=True)
-    resp = requests.get(args.url or URL_EXCEL, headers=CABECERAS, timeout=120)
-    resp.raise_for_status()
-    return openpyxl.load_workbook(io.BytesIO(resp.content), read_only=True, data_only=True)
+    candidatos = [args.url] if args.url else [URL_EXCEL] + buscar_excel()
+    for url in candidatos:
+        resp = requests.get(url, headers=CABECERAS, timeout=120)
+        if resp.ok and resp.content[:2] == b"PK":
+            print(f"Excel: {url}")
+            return openpyxl.load_workbook(io.BytesIO(resp.content), read_only=True, data_only=True)
+        print(f"No sirvió ({resp.status_code}): {url}")
+    raise SystemExit("No encontré el Excel del MICM. Córrelo con el enlace directo en el campo url.")
 
 
 def buscar_cabecera(filas: list[tuple]) -> int | None:

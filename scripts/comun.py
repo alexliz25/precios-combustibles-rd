@@ -34,6 +34,17 @@ MESES = {
     "jul": 7, "ago": 8, "sep": 9, "set": 9, "oct": 10, "nov": 11, "dic": 12,
 }
 
+NOMBRES_MES = {
+    "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "agost",
+    "septiembre", "setiembre", "sept", "octubre", "noviembre", "diciembre",
+} | set(MESES)
+
+
+def numero_mes(palabra: str) -> int | None:
+    """'dic', 'diciembre' o 'agost' -> número de mes; cualquier otra palabra -> None."""
+    return MESES.get(palabra[:3]) if palabra in NOMBRES_MES else None
+
+
 # Un precio no puede moverse más que esto de una semana a otra sin que lo revisemos a mano
 CAMBIO_MAXIMO = 0.30
 
@@ -122,11 +133,11 @@ def semana_de_texto(texto: str, anio_por_defecto: int | None = None) -> tuple[da
     t = re.sub(r"\s+", " ", t)
 
     # 28 de noviembre al 4 de diciembre de 2026
-    for m in re.finditer(r"\b(\d{1,2}) (?:de )?([a-z]{3})[a-z]*(?: de(?:l)? (\d{4}))? (?:al|a) (\d{1,2}) (?:de )?([a-z]{3})[a-z]*(?: de(?:l)?)?(?: (\d{4}))?", t):
-        if m.group(2) not in MESES or m.group(5) not in MESES:
+    for m in re.finditer(r"\b(\d{1,2}) (?:de )?([a-z]+)(?: de(?:l)? (\d{4}))? (?:(?:al|a) )?(\d{1,2}) (?:de )?([a-z]+)(?: de(?:l)?)?(?: (\d{4}))?", t):
+        mes_ini, mes_fin = numero_mes(m.group(2)), numero_mes(m.group(5))
+        if not mes_ini or not mes_fin:
             continue
         anio_fin = int(m.group(6) or m.group(3) or anio_por_defecto or hoy_rd().year)
-        mes_ini, mes_fin = MESES[m.group(2)], MESES[m.group(5)]
         anio_ini = int(m.group(3)) if m.group(3) else (anio_fin - 1 if mes_ini > mes_fin else anio_fin)
         try:
             return date(anio_ini, mes_ini, int(m.group(1))), date(anio_fin, mes_fin, int(m.group(4)))
@@ -134,11 +145,11 @@ def semana_de_texto(texto: str, anio_por_defecto: int | None = None) -> tuple[da
             continue
 
     # 12 al 18 de diciembre de 2026
-    for m in re.finditer(r"\b(\d{1,2}) (?:al|a) (\d{1,2}) (?:de )?([a-z]{3})[a-z]*(?: de(?:l)?)?(?: (\d{4}))?", t):
-        if m.group(3) not in MESES:
+    for m in re.finditer(r"\b(\d{1,2}) (?:(?:al|a) )?(\d{1,2}) (?:de )?([a-z]+)(?: de(?:l)?)?(?: (\d{4}))?", t):
+        mes = numero_mes(m.group(3))
+        if not mes:
             continue
         anio = int(m.group(4) or anio_por_defecto or hoy_rd().year)
-        mes = MESES[m.group(3)]
         dia_ini, dia_fin = int(m.group(1)), int(m.group(2))
         try:
             fin = date(anio, mes, dia_fin)

@@ -25,7 +25,8 @@ from comun import (
     precio_de_linea, resumen_github, semana_de_texto, ultimo_precio,
 )
 
-API_MEDIOS = "https://micm.gob.do/wp-json/wp/v2/media"
+PAGINA_AVISOS = ("https://micm.gob.do/direcciones/combustibles/avisos-semanales-de-precios/"
+                 "avisos-semanales-de-precios-de-combustibles/")
 SITIO = "https://precios-combustibles-rd.netlify.app/"
 CABECERAS = {"User-Agent": "Mozilla/5.0 (compatible; rastreador-precios-combustibles/1.0)"}
 OBLIGATORIOS = ["gasolina_premium", "gasolina_regular", "gasoil_optimo", "gasoil_regular", "glp"]
@@ -38,26 +39,19 @@ class AvisoInvalido(Exception):
 # ---------- Encontrar el aviso ----------
 
 def buscar_avisos() -> list[dict]:
-    """Pide a la web del MICM los PDF recientes cuyo nombre parece un aviso de precios."""
+    """Lee la página de avisos semanales del MICM y devuelve los PDF de combustibles, el más nuevo primero."""
+    resp = requests.get(PAGINA_AVISOS, headers=CABECERAS, timeout=60)
+    resp.raise_for_status()
+    enlaces = re.findall(r'href="(https?://[^"]+?\.pdf)"', resp.text, flags=re.I)
     encontrados = []
-    for termino in ("aviso", "precios combustibles"):
-        resp = requests.get(
-            API_MEDIOS,
-            params={"search": termino, "per_page": 30, "orderby": "date", "order": "desc", "mime_type": "application/pdf"},
-            headers=CABECERAS, timeout=40,
-        )
-        resp.raise_for_status()
-        for medio in resp.json():
-            titulo = medio.get("title", {}).get("rendered", "")
-            url = medio.get("source_url", "")
-            nombre = normalizar(f"{titulo} {url.rsplit('/', 1)[-1]}")
-            if "aviso" not in nombre or not url.lower().endswith(".pdf"):
-                continue
-            semana = semana_de_texto(nombre, anio_por_defecto=int(medio.get("date", "2000")[:4]))
-            encontrados.append({"url": url, "titulo": titulo, "fecha": medio.get("date", ""), "semana": semana})
-    # Sin duplicados, los más nuevos primero
-    unicos = {a["url"]: a for a in encontrados}
-    return sorted(unicos.values(), key=lambda a: (a["semana"][0] if a["semana"] else date.min, a["fecha"]), reverse=True)
+    for url in dict.fromkeys(html.unescape(e) for e in enlaces):
+        nombre = normalizar(url.rsplit("/", 1)[-1])
+        if "aviso" not in nombre or "gas natural" in nombre or "gas-natural" in url.lower():
+            continue
+        m = re.search(r"/uploads/(\d{4})/", url)
+        semana = semana_de_texto(nombre, anio_por_defecto=int(m.group(1)) if m else None)
+        encontrados.append({"url": url, "titulo": nombre, "fecha": m.group(1) if m else "", "semana": semana})
+    return sorted(encontrados, key=lambda a: a["semana"][0] if a["semana"] else date.min, reverse=True)
 
 
 def descargar(url: str) -> bytes:
