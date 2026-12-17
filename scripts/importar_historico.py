@@ -164,16 +164,21 @@ def a_precio(valor) -> float | None:
 
 
 def corregir_decimales(semanas: list[dict]) -> None:
-    """Corrige precios con el punto decimal corrido en el Excel (por ejemplo 1258.1 en vez de 125.81)."""
-    anteriores = {}
-    for semana in sorted(semanas, key=lambda s: s["desde"]):
-        for clave, valor in semana["precios"].items():
-            previo = anteriores.get(clave)
-            if valor and previo and valor > 5 * previo and abs(valor / 10 - previo) < previo * 0.3:
-                print(f"Corregido {clave} del {semana['desde']}: {valor} → {round(valor / 10, 2)}")
-                semana["precios"][clave] = valor = round(valor / 10, 2)
-            if valor:
-                anteriores[clave] = valor
+    """Corrige un precio suelto con el punto decimal corrido en el Excel (1258.1 en vez de 125.81, o 13.09 en vez de 130.9).
+    Solo se toca si el de la semana anterior y el de la siguiente están parejos y el valor corregido cae entre ellos."""
+    orden = sorted(semanas, key=lambda s: s["desde"])
+    for clave in orden[0]["precios"] if orden else []:
+        valores = [s["precios"].get(clave) for s in orden]
+        for i in range(1, len(orden) - 1):
+            antes, valor, despues = valores[i - 1], valores[i], valores[i + 1]
+            if not (antes and valor and despues) or abs(antes - despues) > 0.3 * antes:
+                continue
+            for factor in (10, 0.1):
+                candidato = round(valor / factor, 2)
+                if not 0.2 < valor / antes < 5 and abs(candidato - antes) < 0.15 * antes:
+                    print(f"Corregido {clave} del {orden[i]['desde']}: {valor} → {candidato}")
+                    orden[i]["precios"][clave] = candidato
+                    break
 
 
 def leer_hoja(hoja) -> tuple[list[dict], list[str]]:
