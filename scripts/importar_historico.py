@@ -21,7 +21,7 @@ from datetime import date, datetime, timedelta
 import openpyxl
 import requests
 
-from comun import PATRONES, guardar_datos, leer_datos, normalizar, resumen_github, semana_de_texto
+from comun import PATRONES, guardar_datos, leer_datos, normalizar, numero_mes, resumen_github, semana_de_texto
 
 URL_EXCEL = ("https://micm.gob.do/transparencias/datos-abiertos/precios-de-combustibles/"
              "precios-de-combustibles-2010-2026.xlsx")
@@ -104,6 +104,18 @@ def semana_de_fila(fila: tuple, fechas: dict[str, int]) -> tuple[date, date] | N
     anio = celda("ano") or celda("anio")
     anio = int(anio) if isinstance(anio, (int, float)) else None
 
+    # Formato del Excel del MICM: día inicial, día final, mes (en letras) y año en columnas separadas
+    dias = [c for c in fila[:6] if isinstance(c, (int, float)) and 1 <= c <= 31 and c == int(c)]
+    meses = [numero_mes(normalizar(c)) for c in fila[:8] if isinstance(c, str) and numero_mes(normalizar(c))]
+    anios = [int(c) for c in fila[:8] if isinstance(c, (int, float)) and 2000 <= c <= 2100]
+    if len(dias) >= 2 and meses and (anios or anio):
+        try:
+            fin = date(anios[0] if anios else anio, meses[0], int(dias[1]))
+            inicio = fin - timedelta(days=6) if dias[0] > dias[1] else fin.replace(day=int(dias[0]))
+            return inicio, fin
+        except ValueError:
+            pass
+
     desde, hasta = a_fecha(celda("desde")), a_fecha(celda("hasta"))
     if desde and hasta:
         return desde, hasta
@@ -144,6 +156,8 @@ def leer_hoja(hoja) -> tuple[list[dict], list[str]]:
     if i is None:
         return [], [f"Hoja «{hoja.title}»: no encontré la fila de títulos."]
     combustibles, fechas = mapear_columnas(filas[i])
+    print(f"Hoja «{hoja.title}»: títulos {filas[i]}")
+    print(f"  combustibles: {combustibles} · fechas: {fechas}")
     semanas, problemas = [], []
     for numero, fila in enumerate(filas[i + 1:], start=i + 2):
         if not any(c is not None for c in fila):
