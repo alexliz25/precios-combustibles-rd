@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-12",
+  "actualizado": "2026-12-16",
   "fuente": "Ministerio de Industria, Comercio y Mipymes (MICM)",
   "combustibles": [
     {
@@ -10928,6 +10928,20 @@
         "kerosene": 342.0,
         "avtur": 303.0,
         "fuel_oil": 166.0
+      }
+    },
+    {
+      "desde": "2026-11-28",
+      "hasta": "2026-12-04",
+      "precios": {
+        "gasolina_premium": 362.1,
+        "gasolina_regular": 317.5,
+        "gasoil_optimo": 322.1,
+        "gasoil_regular": 270.8,
+        "glp": 135.2,
+        "kerosene": 312.9,
+        "avtur": 275.93,
+        "fuel_oil": 162.72
       }
     },
     {
