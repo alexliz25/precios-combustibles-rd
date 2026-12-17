@@ -1,0 +1,44 @@
+{
+  "actualizado": "2026-12-12",
+  "fuente": "Ministerio de Industria, Comercio y Mipymes (MICM)",
+  "combustibles": [
+    { "id": "gasolina_premium", "nombre": "Gasolina Premium", "unidad": "galón", "icono": "gota" },
+    { "id": "gasolina_regular", "nombre": "Gasolina Regular", "unidad": "galón", "icono": "gota" },
+    { "id": "gasoil_optimo", "nombre": "Gasoil Óptimo", "unidad": "galón", "icono": "camion" },
+    { "id": "gasoil_regular", "nombre": "Gasoil Regular", "unidad": "galón", "icono": "camion" },
+    { "id": "glp", "nombre": "Gas Licuado (GLP)", "unidad": "galón", "icono": "llama" },
+    { "id": "kerosene", "nombre": "Kerosene", "unidad": "galón", "icono": "lampara" },
+    { "id": "avtur", "nombre": "Avtur", "unidad": "galón", "icono": "avion" },
+    { "id": "fuel_oil", "nombre": "Fuel Oil", "unidad": "galón", "icono": "barril" }
+  ],
+  "semanas": [
+    {
+      "desde": "2026-12-05",
+      "hasta": "2026-12-11",
+      "precios": {
+        "gasolina_premium": 362.10,
+        "gasolina_regular": 317.50,
+        "gasoil_optimo": 322.10,
+        "gasoil_regular": 270.80,
+        "glp": 135.20,
+        "kerosene": 317.70,
+        "avtur": 279.92,
+        "fuel_oil": 167.94
+      }
+    },
+    {
+      "desde": "2026-12-12",
+      "hasta": "2026-12-18",
+      "precios": {
+        "gasolina_premium": 362.10,
+        "gasolina_regular": 317.50,
+        "gasoil_optimo": 322.10,
+        "gasoil_regular": 270.80,
+        "glp": 135.20,
+        "kerosene": 297.10,
+        "avtur": 260.78,
+        "fuel_oil": 167.82
+      }
+    }
+  ]
+}

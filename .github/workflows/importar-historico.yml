@@ -1,0 +1,48 @@
+name: Importar historial
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Enlace al Excel del MICM (vacío = el de datos abiertos)"
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  importar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Importar semanas del Excel
+        env:
+          URL_EXCEL: ${{ github.event.inputs.url }}
+        run: |
+          if [ -n "$URL_EXCEL" ]; then
+            python scripts/importar_historico.py --url "$URL_EXCEL"
+          else
+            python scripts/importar_historico.py
+          fi
+
+      - name: Guardar cambios
+        run: |
+          if git diff --quiet -- data/; then
+            echo "No hubo cambios en los datos."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          git commit -m "Importar historial de precios"
+          git push

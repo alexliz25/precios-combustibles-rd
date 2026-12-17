@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="es-DO" data-tema="claro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>La Bomba RD · Precios de combustibles en República Dominicana</title>
+  <meta name="description" content="Precios oficiales de combustibles en República Dominicana cada semana: gasolina, gasoil, GLP y más. Historial semanal, calculadora de tanque y avisos por Telegram.">
+  <meta name="author" content="Andrés A. Núñez Liz">
+  <meta name="theme-color" content="#1f5f5b">
+  <link rel="canonical" href="https://precios-combustibles-rd.netlify.app/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_DO">
+  <meta property="og:site_name" content="La Bomba RD">
+  <meta property="og:title" content="La Bomba RD · Precios de combustibles de la semana">
+  <meta property="og:description" content="Precios oficiales cada semana, historial, calculadora de tanque y avisos por Telegram.">
+  <meta property="og:url" content="https://precios-combustibles-rd.netlify.app/">
+  <meta property="og:image" content="https://precios-combustibles-rd.netlify.app/assets/img/compartir.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="La Bomba RD: precio de la gasolina premium por galón y avisos semanales">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="La Bomba RD · Precios de combustibles de la semana">
+  <meta name="twitter:description" content="Precios oficiales cada semana, historial y avisos por Telegram.">
+  <meta name="twitter:image" content="https://precios-combustibles-rd.netlify.app/assets/img/compartir.png">
+  <meta name="twitter:image:alt" content="La Bomba RD: precio de la gasolina premium por galón y avisos semanales">
+
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Righteous&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/estilos.css">
+
+  <script>
+    // Tema guardado antes de pintar, para evitar el parpadeo
+    document.documentElement.classList.add('js');
+    (function () {
+      var guardado = null;
+      try { guardado = localStorage.getItem('tema'); } catch (e) {}
+      var oscuro = guardado ? guardado === 'oscuro' : window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.tema = oscuro ? 'oscuro' : 'claro';
+      document.querySelector('meta[name="theme-color"]').content = oscuro ? '#0e1f1d' : '#1f5f5b';
+    })();
+  </script>
+  <script src="assets/js/config.js" defer></script>
+  <script src="assets/js/app.js" defer></script>
+
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@graph":[
+    {"@type":"WebSite","url":"https://precios-combustibles-rd.netlify.app/","name":"La Bomba RD","inLanguage":"es-DO"},
+    {"@type":"Dataset","name":"Precios semanales de combustibles en República Dominicana",
+     "description":"Precios oficiales por galón publicados cada semana por el Ministerio de Industria, Comercio y Mipymes (MICM): gasolinas, gasoil, GLP, kerosene, avtur y fuel oil.",
+     "url":"https://precios-combustibles-rd.netlify.app/","inLanguage":"es-DO","isAccessibleForFree":true,
+     "spatialCoverage":{"@type":"Place","name":"República Dominicana"},
+     "creator":{"@type":"Person","name":"Andrés A. Núñez Liz"},"isBasedOn":"https://micm.gob.do/",
+     "variableMeasured":"Precio en RD$ por galón",
+     "distribution":[
+       {"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://precios-combustibles-rd.netlify.app/data/precios.json"},
+       {"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":"https://precios-combustibles-rd.netlify.app/data/historial.csv"}]}]}
+  </script>
+</head>
+<body>
+  <!-- Íconos reutilizables -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-marca" viewBox="0 0 64 64">
+      <rect width="64" height="64" rx="14" fill="#1f5f5b"/>
+      <rect x="12" y="50" width="32" height="5" rx="2" fill="#fff3df"/>
+      <rect x="15" y="10" width="24" height="41" rx="5" fill="#fff3df"/>
+      <rect x="19" y="15" width="16" height="11" rx="2.5" fill="var(--pantalla, #1f5f5b)"/>
+      <rect x="15" y="31" width="24" height="4" fill="#e8692b"/>
+      <rect x="15" y="35" width="24" height="4" fill="#f2b134"/>
+      <rect x="15" y="39" width="24" height="4" fill="#c2372b"/>
+      <path d="M39 19h4a4 4 0 0 1 4 4v17a3 3 0 0 1-6 0v-5" fill="none" stroke="#fff3df" stroke-width="3" stroke-linecap="round"/>
+      <rect x="43" y="12" width="7" height="7" rx="1.5" fill="#f2b134"/>
+    </symbol>
+    <symbol id="i-gota" viewBox="0 0 24 24"><path d="M12 2.5s-6.5 7.4-6.5 12a6.5 6.5 0 0 0 13 0c0-4.6-6.5-12-6.5-12Z" fill="currentColor"/><path d="M9 15.5a3 3 0 0 0 3 3" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-camion" viewBox="0 0 24 24"><path d="M2 6.5A1.5 1.5 0 0 1 3.5 5h9A1.5 1.5 0 0 1 14 6.5V16H2Z M14 9h4l3.5 4v3H14Z" fill="currentColor"/><circle cx="6.5" cy="17.5" r="2.3" fill="currentColor" stroke="var(--icono-hueco, var(--superficie))" stroke-width="1.4"/><circle cx="17.5" cy="17.5" r="2.3" fill="currentColor" stroke="var(--icono-hueco, var(--superficie))" stroke-width="1.4"/></symbol>
+    <symbol id="i-llama" viewBox="0 0 24 24"><path d="M12 2c1 3.5 5.5 6 5.5 11.5a5.5 5.5 0 0 1-11 0c0-2.6 1.4-4.3 2.6-5.4.2 1.8 1 3 2.2 3.4C10.6 8.8 11 5.3 12 2Z" fill="currentColor"/><path d="M12 13.5c1.1 1.1 2 2.1 2 3.5a2 2 0 0 1-4 0c0-1.3.9-2.4 2-3.5Z" fill="#fff" fill-opacity=".55"/></symbol>
+    <symbol id="i-lampara" viewBox="0 0 24 24"><path d="M9 3h6l-1 3h-4Z M7.5 7h9l1.5 8.5a6 6 0 0 1-12 0Z" fill="currentColor"/><rect x="5" y="19" width="14" height="2.5" rx="1.2" fill="currentColor"/><path d="M12 10.5c1 1.2 1.7 2 1.7 3.1a1.7 1.7 0 0 1-3.4 0c0-1.1.7-1.9 1.7-3.1Z" fill="#fff" fill-opacity=".6"/></symbol>
+    <symbol id="i-avion" viewBox="0 0 24 24"><path d="M21.5 15.5v-2L13.5 9V3.8a1.5 1.5 0 0 0-3 0V9l-8 4.5v2l8-2.5v5l-2.5 1.8V21l4-1.2 4 1.2v-1.2L13.5 18v-5Z" fill="currentColor"/></symbol>
+    <symbol id="i-barril" viewBox="0 0 24 24"><path d="M6 3h12c.8 2.5 1.2 5.5 1.2 9s-.4 6.5-1.2 9H6c-.8-2.5-1.2-5.5-1.2-9S5.2 5.5 6 3Z" fill="currentColor"/><path d="M5.3 8h13.4M5.3 16h13.4" stroke="var(--icono-hueco, var(--superficie))" stroke-width="1.6"/></symbol>
+    <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></symbol>
+    <symbol id="i-luna" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="currentColor"/></symbol>
+    <symbol id="i-telegram" viewBox="0 0 24 24"><path d="M21.4 3.6 2.9 10.7c-1.3.5-1.2 1.3-.2 1.6l4.7 1.5 1.8 5.6c.2.7.5.9 1 .9.4 0 .6-.2.9-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.9-1.5-1.2ZM9.6 14.2l8.7-7.4c.4-.3-.1-.5-.6-.2L7.8 13.3l.4 3.9 1.4-3Z" fill="currentColor"/></symbol>
+    <symbol id="i-whatsapp" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.3-.5 0-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2c.1.2.1.4 0 .6l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.7-.1l.9-1.1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.5.4.1.1.1.6-.1 1.2Z" fill="currentColor"/></symbol>
+    <symbol id="i-descargar" viewBox="0 0 24 24"><path d="M12 3v11m0 0 4.5-4.5M12 14 7.5 9.5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7 3.6 3.6 0 0 1 .1-2.7s.8-.3 2.8 1a9.5 9.5 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2Z" fill="currentColor"/></symbol>
+    <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z" fill="currentColor"/><path d="M14 2v5h5" fill="none" stroke="var(--icono-hueco, var(--superficie))" stroke-width="1.5"/><path d="M7.5 15h9M7.5 18h6" stroke="var(--icono-hueco, var(--superficie))" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-engrane" viewBox="0 0 24 24"><path d="M10.3 2h3.4l.5 2.6 1.9.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.9 2.6.5v3.4l-2.6.5-.8 1.9 1.5 2.2-2.4 2.4-2.2-1.5-1.9.8-.5 2.6h-3.4l-.5-2.6-1.9-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.9L2 13.7v-3.4l2.6-.5.8-1.9-1.5-2.2 2.4-2.4 2.2 1.5 1.9-.8Z" fill="currentColor"/><circle cx="12" cy="12" r="3.4" fill="var(--icono-hueco, var(--superficie))"/></symbol>
+    <symbol id="i-campana" viewBox="0 0 24 24"><path d="M12 2.5a6 6 0 0 0-6 6v3.8L4 16v1.5h16V16l-2-3.7V8.5a6 6 0 0 0-6-6Z" fill="currentColor"/><path d="M9.5 19.5a2.5 2.5 0 0 0 5 0Z" fill="currentColor"/></symbol>
+    <symbol id="i-arriba" viewBox="0 0 24 24"><path d="M12 5 5 13h4.5v6h5v-6H19Z" fill="currentColor"/></symbol>
+    <symbol id="i-abajo" viewBox="0 0 24 24"><path d="M12 19 5 11h4.5V5h5v6H19Z" fill="currentColor"/></symbol>
+    <symbol id="i-igual" viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="3" rx="1.5" fill="currentColor"/><rect x="5" y="13" width="14" height="3" rx="1.5" fill="currentColor"/></symbol>
+  </svg>
+
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <header class="cabecera">
+    <div class="contenedor cabecera__fila">
+      <a class="marca" href="#" aria-label="La Bomba, inicio">
+        <svg class="marca__icono" aria-hidden="true"><use href="#i-marca"/></svg>
+        <span class="marca__texto">
+          <span class="marca__nombre">La Bomba</span>
+          <span class="marca__lema">Combustibles · RD</span>
+        </span>
+      </a>
+      <nav class="menu" aria-label="Secciones">
+        <a href="#precios">Precios</a>
+        <a href="#calculadora">Calculadora</a>
+        <a href="#historial">Historial</a>
+        <a href="#avisos">Avisos</a>
+      </nav>
+      <button class="boton-tema" type="button" id="boton-tema" aria-label="Cambiar a modo oscuro">
+        <svg class="boton-tema__sol" aria-hidden="true"><use href="#i-sol"/></svg>
+        <svg class="boton-tema__luna" aria-hidden="true"><use href="#i-luna"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <!-- Portada -->
+    <section class="portada" aria-labelledby="titulo-portada">
+      <div class="contenedor portada__rejilla">
+        <div class="portada__texto">
+          <p class="etiqueta revelar"><span class="punto-vivo" aria-hidden="true"></span> <span id="semana-actual">Cargando la semana…</span></p>
+          <h1 id="titulo-portada" class="revelar">¿Cuánto cuesta llenar el tanque <em>esta semana?</em></h1>
+          <p class="portada__respuesta revelar" id="respuesta" aria-live="polite"></p>
+          <p class="portada__bajada revelar">Los precios oficiales de combustibles en República Dominicana, al día cada viernes con el aviso del MICM. Con historial desde <span id="desde-anio">2010</span>, calculadora y avisos en Telegram.</p>
+          <ul class="resumen revelar" id="resumen" aria-label="Gasolina, gasoil y GLP frente a la semana pasada"></ul>
+          <button type="button" class="boton boton--compartir revelar" id="compartir">
+            <svg aria-hidden="true"><use href="#i-whatsapp"/></svg> Compartir los precios
+          </button>
+        </div>
+
+        <figure class="medidor revelar" aria-labelledby="medidor-texto">
+          <svg viewBox="0 0 240 150" class="medidor__svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="g-medidor" x1="30" x2="210" y1="0" y2="0" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#4fb07d"/><stop offset=".5" stop-color="#f2b134"/>
+                <stop offset=".78" stop-color="#e8692b"/><stop offset="1" stop-color="#ef5a43"/>
+              </linearGradient>
+            </defs>
+            <path d="M30 125 A90 90 0 0 1 210 125" fill="none" stroke="var(--medidor-fondo)" stroke-width="28" stroke-linecap="round"/>
+            <path d="M30 125 A90 90 0 0 1 210 125" fill="none" stroke="url(#g-medidor)" stroke-width="18" stroke-linecap="round"/>
+            <g id="marcas-medidor" stroke="#fff3df" stroke-linecap="round" stroke-opacity=".6"></g>
+            <text x="34" y="148" class="medidor__rotulo">BAJA</text>
+            <text x="206" y="148" text-anchor="end" class="medidor__rotulo">SUBE</text>
+            <g class="medidor__aguja" id="aguja">
+              <path d="M120 125 L116 121 L120 52 L124 121 Z" fill="#fff3df"/>
+              <circle cx="120" cy="125" r="11" fill="#fff3df"/>
+              <circle cx="120" cy="125" r="4.5" fill="#c2372b"/>
+            </g>
+          </svg>
+          <figcaption id="medidor-texto" class="medidor__texto"><strong>Cargando…</strong> Gasolina, gasoil y GLP frente a la semana pasada</figcaption>
+        </figure>
+      </div>
+      <div class="franjas" aria-hidden="true"><span></span><span></span><span></span></div>
+    </section>
+
+    <!-- Precios -->
+    <section class="seccion" id="precios" aria-labelledby="titulo-precios">
+      <div class="contenedor">
+        <div class="seccion__cabeza revelar">
+          <p class="seccion__numero" aria-hidden="true">01</p>
+          <div>
+            <h2 id="titulo-precios">Precios de la semana</h2>
+            <p class="seccion__nota">RD$ por galón. Rigen de sábado a viernes en todas las estaciones del país.</p>
+          </div>
+        </div>
+        <div class="tablero" id="tablero" aria-busy="true">
+          <div class="tarjeta tarjeta--esqueleto" aria-hidden="true"></div><div class="tarjeta tarjeta--esqueleto" aria-hidden="true"></div>
+          <div class="tarjeta tarjeta--esqueleto" aria-hidden="true"></div><div class="tarjeta tarjeta--esqueleto" aria-hidden="true"></div>
+          <div class="tarjeta tarjeta--esqueleto" aria-hidden="true"></div><div class="tarjeta tarjeta--esqueleto" aria-hidden="true"></div>
+          <div class="tarjeta tarjeta--esqueleto" aria-hidden="true"></div><div class="tarjeta tarjeta--esqueleto" aria-hidden="true"></div>
+        </div>
+        <button type="button" class="ver-mas" id="ver-otros" hidden>Ver kerosene, avtur y fuel oil</button>
+        <div class="aviso-error" id="error-datos" role="alert" hidden>
+          <p>No pudimos cargar los precios. Revisa tu conexión e inténtalo otra vez.</p>
+          <button type="button" class="boton boton--secundario" id="reintentar">Intentar de nuevo</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Calculadora -->
+    <section class="seccion seccion--alterna" id="calculadora" aria-labelledby="titulo-calculadora">
+      <div class="contenedor">
+        <div class="seccion__cabeza revelar">
+          <p class="seccion__numero" aria-hidden="true">02</p>
+          <div>
+            <h2 id="titulo-calculadora">Calculadora de tanque</h2>
+            <p class="seccion__nota">Calcula cuánto pagas por galones, o cuántos galones te da tu dinero.</p>
+          </div>
+        </div>
+
+        <div class="calculadora revelar">
+          <form class="calculadora__form" id="form-calculadora" onsubmit="return false">
+            <label class="campo">
+              <span class="campo__nombre">Combustible</span>
+              <select id="calc-combustible"></select>
+            </label>
+
+            <div class="segmentos segmentos--ancho" role="group" aria-label="Tipo de cálculo">
+              <button type="button" id="modo-galones" class="activo" aria-pressed="true">Por galones</button>
+              <button type="button" id="modo-dinero" aria-pressed="false">Por dinero</button>
+            </div>
+
+            <label class="campo">
+              <span class="campo__nombre" id="calc-etiqueta">Galones</span>
+              <span class="campo__entrada">
+                <span class="campo__prefijo" id="calc-prefijo" hidden>RD$</span>
+                <input type="number" id="calc-valor" inputmode="decimal" min="0" step="0.5" value="12">
+              </span>
+            </label>
+            <input type="range" id="calc-rango" min="0" max="40" step="0.5" value="12" aria-label="Ajustar cantidad">
+
+            <div class="atajos" id="atajos-galones" role="group" aria-label="Tamaños de tanque comunes">
+              <button type="button" data-galones="3">Motor · 3 gal</button>
+              <button type="button" data-galones="12">Carro · 12 gal</button>
+              <button type="button" data-galones="18">Jeepeta · 18 gal</button>
+              <button type="button" data-galones="35">Camión · 35 gal</button>
+            </div>
+            <div class="atajos" id="atajos-dinero" role="group" aria-label="Montos comunes" hidden>
+              <button type="button" data-monto="500">RD$ 500</button>
+              <button type="button" data-monto="1000">RD$ 1,000</button>
+              <button type="button" data-monto="2000">RD$ 2,000</button>
+              <button type="button" data-monto="5000">RD$ 5,000</button>
+            </div>
+          </form>
+
+          <div class="calculadora__resultado">
+            <div class="tanque" aria-hidden="true">
+              <div class="tanque__nivel" id="tanque-nivel"></div>
+              <div class="tanque__marcas"><span>F</span><span>½</span><span>E</span></div>
+            </div>
+            <div class="resultado">
+              <p class="resultado__rotulo" id="resultado-rotulo">Pagarías</p>
+              <p class="resultado__cifra" id="resultado-cifra">RD$ 0.00</p>
+              <p class="resultado__detalle" id="resultado-detalle"></p>
+              <p class="resultado__comparacion" id="resultado-comparacion"></p>
+              <p class="resultado__comparacion" id="resultado-anio"></p>
+            </div>
+            <p class="solo-lectores" id="calc-anuncio" aria-live="polite" aria-atomic="true"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Historial -->
+    <section class="seccion" id="historial" aria-labelledby="titulo-historial">
+      <div class="contenedor">
+        <div class="seccion__cabeza revelar">
+          <p class="seccion__numero" aria-hidden="true">03</p>
+          <div>
+            <h2 id="titulo-historial">Cómo se han movido</h2>
+            <p class="seccion__nota">Toca un combustible para mostrarlo u ocultarlo en el gráfico.</p>
+          </div>
+        </div>
+
+        <div class="panel revelar">
+          <div class="panel__controles">
+            <div class="fichas" id="fichas" role="group" aria-label="Combustibles en el gráfico"></div>
+            <div class="segmentos" id="rangos" role="group" aria-label="Periodo">
+              <button type="button" data-semanas="13" aria-pressed="false">3M</button>
+              <button type="button" data-semanas="26" aria-pressed="false">6M</button>
+              <button type="button" data-semanas="52" class="activo" aria-pressed="true">1A</button>
+              <button type="button" data-semanas="260" aria-pressed="false">5A</button>
+              <button type="button" data-semanas="0" aria-pressed="false">Todo</button>
+            </div>
+          </div>
+          <p id="anuncio-grafico" class="solo-lectores" aria-live="polite"></p>
+          <div class="grafico cargando" id="grafico-caja">
+            <canvas id="grafico" role="img" aria-label="Gráfico del historial de precios de combustibles. Los valores están en la tabla debajo."></canvas>
+          </div>
+          <div class="cifras" id="cifras"></div>
+          <details class="tabla-datos">
+            <summary>Ver las últimas semanas en tabla</summary>
+            <div class="tabla-datos__scroll">
+              <table id="tabla-historial">
+                <caption class="solo-lectores">Precios de las últimas semanas en RD$ por galón</caption>
+              </table>
+            </div>
+            <button type="button" class="enlace-csv" id="descargar-csv">
+              <svg aria-hidden="true"><use href="#i-descargar"/></svg> Descargar el historial completo (CSV)
+            </button>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Avisos -->
+    <section class="seccion seccion--alterna" id="avisos" aria-labelledby="titulo-avisos">
+      <div class="contenedor avisos">
+        <div class="avisos__texto">
+          <div class="seccion__cabeza revelar">
+            <p class="seccion__numero" aria-hidden="true">04</p>
+            <h2 id="titulo-avisos">Entérate antes de pasar por la bomba</h2>
+          </div>
+          <p class="revelar">Cada viernes, cuando sale el aviso oficial, el canal de Telegram publica los precios nuevos y qué cambió. Sin registro, sin correos.</p>
+          <a class="boton boton--telegram revelar" id="enlace-telegram" href="#" target="_blank" rel="noopener">
+            <svg aria-hidden="true"><use href="#i-telegram"/></svg> <span id="texto-telegram">Unirme al canal</span>
+          </a>
+        </div>
+        <figure class="telefono" aria-label="Ejemplo de aviso en Telegram">
+          <div class="telefono__barra"><span class="telefono__avatar"><svg aria-hidden="true"><use href="#i-marca"/></svg></span><span><strong>La Bomba RD</strong><small>canal</small></span></div>
+          <div class="telefono__chat">
+            <div class="burbuja" id="burbuja-ejemplo"></div>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Cómo funciona -->
+    <section class="seccion" aria-labelledby="titulo-funciona">
+      <div class="contenedor">
+        <div class="seccion__cabeza revelar">
+          <p class="seccion__numero" aria-hidden="true">05</p>
+          <div>
+            <h2 id="titulo-funciona">Cómo funciona</h2>
+            <p class="seccion__nota">Todo corre solo y sin costo, cada semana.</p>
+          </div>
+        </div>
+        <ol class="pasos">
+          <li class="paso revelar"><span class="paso__icono"><svg aria-hidden="true"><use href="#i-pdf"/></svg></span><h3>El MICM publica el aviso</h3><p>Cada viernes el Ministerio de Industria y Comercio sube el PDF con los precios de la semana siguiente.</p></li>
+          <li class="paso revelar"><span class="paso__icono"><svg aria-hidden="true"><use href="#i-engrane"/></svg></span><h3>Un script lo lee</h3><p>Una tarea programada en GitHub Actions descarga el aviso, extrae los precios y los guarda en el historial.</p></li>
+          <li class="paso revelar"><span class="paso__icono"><svg aria-hidden="true"><use href="#i-campana"/></svg></span><h3>Web y Telegram al día</h3><p>La página se vuelve a publicar con los datos nuevos y, si algo cambió, sale el aviso al canal.</p></li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <div class="franjas franjas--finas" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="contenedor pie__fila">
+      <p>Datos: <a href="https://micm.gob.do/" target="_blank" rel="noopener">Ministerio de Industria, Comercio y Mipymes</a>. Última actualización: <span id="actualizado">—</span>.</p>
+      <p class="pie__credito">
+        <svg class="pie__marca" aria-hidden="true"><use href="#i-marca"/></svg>
+        Realizado por Andrés A. Núñez Liz
+        <a class="pie__github" id="enlace-github" href="#" target="_blank" rel="noopener" aria-label="Código en GitHub (se abre en una pestaña nueva)"><svg aria-hidden="true"><use href="#i-github"/></svg></a>
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

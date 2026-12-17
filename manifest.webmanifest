@@ -1,0 +1,29 @@
+{
+  "id": "/",
+  "scope": "/",
+  "start_url": "/",
+  "name": "La Bomba RD · Precios de combustibles",
+  "short_name": "La Bomba",
+  "lang": "es-DO",
+  "display": "standalone",
+  "background_color": "#f7ecd7",
+  "theme_color": "#1f5f5b",
+  "icons": [
+    {
+      "src": "assets/img/icono-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/img/icono-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/img/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "description": "Precios oficiales de combustibles en República Dominicana cada semana, con historial y calculadora."
+}

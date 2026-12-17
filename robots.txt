@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://precios-combustibles-rd.netlify.app/sitemap.xml

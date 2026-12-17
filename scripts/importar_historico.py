@@ -1,0 +1,188 @@
+"""Importa el historial de precios desde el Excel de datos abiertos del MICM.
+
+Se corre una sola vez (o cuando el MICM publique un Excel nuevo). Las semanas que
+ya están guardadas no se tocan; solo se agregan las que faltan.
+
+Uso:
+    python scripts/importar_historico.py                  # descarga el Excel oficial
+    python scripts/importar_historico.py --url URL_XLSX
+    python scripts/importar_historico.py --archivo precios.xlsx
+    python scripts/importar_historico.py --ver            # muestra las primeras filas de cada hoja y sale
+"""
+
+from __future__ import annotations
+
+import argparse
+import io
+import re
+import sys
+from datetime import date, datetime, timedelta
+
+import openpyxl
+import requests
+
+from comun import PATRONES, guardar_datos, leer_datos, normalizar, resumen_github, semana_de_texto
+
+URL_EXCEL = ("https://micm.gob.do/transparencias/datos-abiertos/precios-de-combustibles/"
+             "precios-de-combustibles-2010-2025.xlsx")
+CABECERAS = {"User-Agent": "Mozilla/5.0 (compatible; rastreador-precios-combustibles/1.0)"}
+
+
+def abrir_libro(args) -> openpyxl.Workbook:
+    if args.archivo:
+        return openpyxl.load_workbook(args.archivo, read_only=True, data_only=True)
+    resp = requests.get(args.url or URL_EXCEL, headers=CABECERAS, timeout=120)
+    resp.raise_for_status()
+    return openpyxl.load_workbook(io.BytesIO(resp.content), read_only=True, data_only=True)
+
+
+def buscar_cabecera(filas: list[tuple]) -> int | None:
+    """La fila de títulos es la primera que menciona la gasolina premium."""
+    for i, fila in enumerate(filas[:40]):
+        if any(c is not None and re.search(PATRONES["gasolina_premium"], normalizar(c)) for c in fila):
+            return i
+    return None
+
+
+def mapear_columnas(cabecera: tuple) -> tuple[dict[str, int], dict[str, int]]:
+    combustibles, fechas = {}, {}
+    for j, celda in enumerate(cabecera):
+        if celda is None:
+            continue
+        titulo = normalizar(celda)
+        for id_combustible, patron in PATRONES.items():
+            if id_combustible not in combustibles and re.search(patron, titulo):
+                combustibles[id_combustible] = j
+                break
+        else:
+            for clave in ("desde", "hasta", "periodo", "semana", "fecha", "ano", "anio", "mes"):
+                if clave not in fechas and re.search(rf"\b{clave}\b", titulo):
+                    fechas[clave] = j
+    return combustibles, fechas
+
+
+def a_fecha(valor) -> date | None:
+    if isinstance(valor, datetime):
+        return valor.date()
+    if isinstance(valor, date):
+        return valor
+    if isinstance(valor, str):
+        m = re.search(r"(\d{4})-(\d{2})-(\d{2})|(\d{1,2})/(\d{1,2})/(\d{4})", valor)
+        if m and m.group(1):
+            return date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+        if m:
+            return date(int(m.group(6)), int(m.group(5)), int(m.group(4)))
+    return None
+
+
+def semana_de_fila(fila: tuple, fechas: dict[str, int]) -> tuple[date, date] | None:
+    celda = lambda clave: fila[fechas[clave]] if clave in fechas and fechas[clave] < len(fila) else None
+    anio = celda("ano") or celda("anio")
+    anio = int(anio) if isinstance(anio, (int, float)) else None
+
+    desde, hasta = a_fecha(celda("desde")), a_fecha(celda("hasta"))
+    if desde and hasta:
+        return desde, hasta
+    if desde:
+        return desde, desde + timedelta(days=6)
+
+    for clave in ("periodo", "semana", "fecha"):
+        valor = celda(clave)
+        if valor is None:
+            continue
+        inicio = a_fecha(valor)
+        if inicio:
+            return inicio, inicio + timedelta(days=6)
+        semana = semana_de_texto(str(valor), anio_por_defecto=anio)
+        if semana:
+            return semana
+    # Último intento: buscar las fechas en cualquier celda de texto de la fila
+    texto = " ".join(str(c) for c in fila if isinstance(c, str))
+    return semana_de_texto(texto, anio_por_defecto=anio) if texto else None
+
+
+def a_precio(valor) -> float | None:
+    if isinstance(valor, (int, float)) and 10 < valor < 2000:
+        return round(float(valor), 2)
+    if isinstance(valor, str):
+        limpio = valor.replace("RD$", "").replace(",", "").strip()
+        try:
+            numero = float(limpio)
+        except ValueError:
+            return None
+        return round(numero, 2) if 10 < numero < 2000 else None
+    return None
+
+
+def leer_hoja(hoja) -> tuple[list[dict], list[str]]:
+    filas = list(hoja.iter_rows(values_only=True))
+    i = buscar_cabecera(filas)
+    if i is None:
+        return [], [f"Hoja «{hoja.title}»: no encontré la fila de títulos."]
+    combustibles, fechas = mapear_columnas(filas[i])
+    semanas, problemas = [], []
+    for numero, fila in enumerate(filas[i + 1:], start=i + 2):
+        if not any(c is not None for c in fila):
+            continue
+        precios = {k: a_precio(fila[j]) if j < len(fila) else None for k, j in combustibles.items()}
+        if not any(precios.values()):
+            continue
+        semana = semana_de_fila(fila, fechas)
+        if not semana or not (5 <= (semana[1] - semana[0]).days <= 7):
+            problemas.append(f"Hoja «{hoja.title}», fila {numero}: no entendí la fecha ({fila[:3]}).")
+            continue
+        semanas.append({"desde": semana[0].isoformat(), "hasta": semana[1].isoformat(), "precios": precios})
+    return semanas, problemas
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--url", help="Dirección del Excel")
+    parser.add_argument("--archivo", help="Excel guardado en la computadora")
+    parser.add_argument("--ver", action="store_true", help="Solo mostrar las primeras filas de cada hoja")
+    parser.add_argument("--probar", action="store_true", help="Leer todo pero no guardar")
+    args = parser.parse_args()
+
+    libro = abrir_libro(args)
+    if args.ver:
+        for hoja in libro.worksheets:
+            print(f"== {hoja.title}")
+            for fila in list(hoja.iter_rows(values_only=True))[:12]:
+                print(fila)
+        return 0
+
+    leidas, problemas = [], []
+    for hoja in libro.worksheets:
+        s, p = leer_hoja(hoja)
+        leidas += s
+        problemas += p
+
+    datos = leer_datos()
+    ids = [c["id"] for c in datos["combustibles"]]
+    guardadas = {s["desde"] for s in datos["semanas"]}
+    nuevas = {}
+    for s in leidas:
+        if s["desde"] in guardadas or s["desde"] in nuevas:
+            continue
+        nuevas[s["desde"]] = {**s, "precios": {i: s["precios"].get(i) for i in ids}}
+
+    for p in problemas[:20]:
+        print(p)
+    if len(problemas) > 20:
+        print(f"... y {len(problemas) - 20} filas más que no se pudieron leer.")
+
+    if not nuevas:
+        resumen_github(f"No hay semanas nuevas para agregar ({len(leidas)} leídas del Excel).")
+        return 1 if not leidas else 0
+
+    orden = sorted(nuevas)
+    resumen_github(f"Semanas nuevas: {len(nuevas)} (de {orden[0]} a {orden[-1]}). Filas sin leer: {len(problemas)}.")
+    if args.probar:
+        return 0
+    datos["semanas"] += list(nuevas.values())
+    guardar_datos(datos)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
